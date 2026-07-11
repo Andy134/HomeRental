@@ -26,14 +26,41 @@ app.use('/api/expenses', expensesRouter);
 // Serve API docs
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-const PORT = process.env.PORT || 4000;
-const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://localhost:27017/homerental';
+const MONGO_URI =
+  process.env.MONGO_URI ||
+  process.env.MONGODB_URI ||
+  "mongodb://localhost:27017/homerental";
 
-mongoose.connect(MONGO_URI).then(async () => {
-  console.log('Connected to MongoDB');
+let isConnected = false;
+
+async function connectDB() {
+  if (isConnected) return;
+
+  await mongoose.connect(MONGO_URI);
+  console.log("Connected to MongoDB");
+
   await seedAdmin();
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-}).catch(err => {
-  console.error('MongoDB connection error', err);
-  process.exit(1);
+
+  isConnected = true;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
+
+module.exports = app;
+
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 4000;
+
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on ${PORT}`);
+    });
+  });
+}
