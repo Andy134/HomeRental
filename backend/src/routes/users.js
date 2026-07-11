@@ -13,12 +13,12 @@ router.get('/', authMiddleware, requireAdmin, async (req, res) => {
 
 // Create user (admin)
 router.post('/', authMiddleware, requireAdmin, async (req, res) => {
-  const { username, password, name, email, role } = req.body;
+  const { username, password, role = 'user', ...rest } = req.body;
   if (!username || !password) return res.status(400).json({ message: 'username and password required' });
   const existing = await User.findOne({ username });
   if (existing) return res.status(400).json({ message: 'username already exists' });
   const hashed = await bcrypt.hash(password, 10);
-  const user = new User({ username, password: hashed, name, email, role });
+  const user = new User({ username, password: hashed, role, ...rest });
   await user.save();
   res.status(201).json(user.toJSON());
 });

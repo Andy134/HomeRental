@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const usersRouter = require('./routes/users');
+const roomsRouter = require('./routes/rooms');
 const authRouter = require('./routes/auth');
 const seedAdmin = require('./seedAdmin');
 const swaggerUi = require('swagger-ui-express');
@@ -14,6 +15,13 @@ app.use(express.json());
 
 app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/rooms', roomsRouter);
+const contractsRouter = require('./routes/contracts');
+const monthlyBillingsRouter = require('./routes/monthlyBillings');
+const expensesRouter = require('./routes/expenses');
+app.use('/api/contracts', contractsRouter);
+app.use('/api/monthly-billings', monthlyBillingsRouter);
+app.use('/api/expenses', expensesRouter);
 
 // Serve API docs
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
