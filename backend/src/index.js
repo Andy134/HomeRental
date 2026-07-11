@@ -54,3 +54,13 @@ app.use(async (req, res, next) => {
 });
 
 module.exports = app;
+
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 4000;
+
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on ${PORT}`);
+    });
+  });
+}
